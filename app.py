@@ -70,7 +70,7 @@ with tab_hist:
     fig = go.Figure(go.Scatter(x=df["date"], y=df["nifty"], line=dict(color=ACCENT, width=1.5), name="Nifty 50"))
     run = (df["regime"] != df["regime"].shift()).cumsum()
     for _, g in df.groupby(run):
-        fig.add_vrect(x0=g["date"].iloc[0], x1=g["date"].iloc[-1], fillcolor=f"rgba({COLORS[g['regime'].iloc[0]]},0.2)",
+        fig.add_vrect(x0=g["date"].iloc[0], x1=g["date"].iloc[-1], fillcolor=f"rgba({COLORS[g['regime'].iloc[0]]},0.13)",
                       line_width=0, layer="below")
     for name, rgb in COLORS.items():  # legend entries for the shading
         fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", marker=dict(size=12, color=f"rgba({rgb},0.7)"), name=name))
