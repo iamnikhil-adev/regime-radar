@@ -69,9 +69,10 @@ with tab_today:
 with tab_hist:
     fig = go.Figure(go.Scatter(x=df["date"], y=df["nifty"], line=dict(color=ACCENT, width=1.5), name="Nifty 50"))
     run = (df["regime"] != df["regime"].shift()).cumsum()
-    for _, g in df.groupby(run):
-        fig.add_vrect(x0=g["date"].iloc[0], x1=g["date"].iloc[-1], fillcolor=f"rgba({COLORS[g['regime'].iloc[0]]},0.13)",
-                      line_width=0, layer="below")
+    # one list assigned at once: add_vrect in a loop is very slow for hundreds of bands
+    fig.update_layout(shapes=[dict(type="rect", xref="x", yref="paper", x0=g["date"].iloc[0], x1=g["date"].iloc[-1], y0=0, y1=1,
+                                   fillcolor=f"rgba({COLORS[g['regime'].iloc[0]]},0.13)", line_width=0, layer="below")
+                              for _, g in df.groupby(run)])
     for name, rgb in COLORS.items():  # legend entries for the shading
         fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", marker=dict(size=12, color=f"rgba({rgb},0.7)"), name=name))
     fig.update_layout(height=520, xaxis=dict(rangeslider=dict(visible=True)), yaxis_title="Nifty 50 (index level)",
