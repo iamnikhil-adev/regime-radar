@@ -1,6 +1,7 @@
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 from regime_radar.backtest import backtest
 from regime_radar.config import TRAIN_END
@@ -69,7 +70,14 @@ header[data-testid="stHeader"] { background: transparent; }
 [role="tab"]:hover { color:#fff; background:rgba(255,255,255,.08); }
 
 /* tab switch: each block rises and fades in, one after another. Opacity + transform only, so the glass blur survives */
-@keyframes rise { from { opacity:0; transform: translateY(18px) scale(.985); } to { opacity:1; transform:none; } }
+@keyframes rise { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform:none; } }
+/* the whole panel slides in from the side the new tab sits on (direction is set by the script in main) */
+@keyframes slide-fwd { from { opacity:0; transform: translateX(90px); } to { opacity:1; transform:none; } }
+@keyframes slide-back { from { opacity:0; transform: translateX(-90px); } to { opacity:1; transform:none; } }
+[role="tabpanel"] { animation: slide-fwd .55s cubic-bezier(.22,1,.36,1) both; }
+:root[data-dir="back"] [role="tabpanel"] { animation-name: slide-back; }
+.block-container { overflow-x: clip; }
+[data-testid="stElementContainer"]:has(iframe[height="0"]) { position:absolute; height:0; overflow:hidden; }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 [role="tabpanel"] [data-testid="stElementContainer"], [role="tabpanel"] .element-container {
   animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
@@ -185,6 +193,18 @@ def backtest_table(t: pd.DataFrame) -> str:
 
 
 html(CSS)
+# Streamlit has no tab-change hook: remember which way the user clicked so CSS can slide left or right.
+# shortcut: needs a same-origin component iframe (true on localhost and Streamlit Cloud), else it just slides one way.
+components.html("""<script>
+const p = window.parent, d = p.document;
+if (!p.__rrDir) { p.__rrDir = true;
+  d.addEventListener('click', e => {
+    const t = e.target.closest('[role=tab]'); if (!t) return;
+    const tabs = [...d.querySelectorAll('[role=tab]')];
+    d.documentElement.dataset.dir = tabs.indexOf(t) < tabs.findIndex(x => x.getAttribute('aria-selected') === 'true') ? 'back' : 'fwd';
+  }, true);
+}
+</script>""", height=0)
 df, oos, ins = load()
 last = df.iloc[-1]
 rgb, meaning = REGIMES[last.regime]
