@@ -2,7 +2,7 @@ name: Daily data update
 
 on:
   schedule:
-    - cron: "30 12 * * 1-5"  # after the Indian market close
+    - cron: "7 * * * 1-5"  # hourly on weekdays; minute 7 avoids the busy top of the hour. Weekends have no new data.
   workflow_dispatch:
 
 permissions:
