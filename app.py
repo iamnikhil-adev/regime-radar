@@ -65,6 +65,24 @@ header[data-testid="stHeader"] { background: transparent; }
 [role="tab"][aria-selected="true"] { background:rgba(255,255,255,.16); color:#fff;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 4px 14px rgba(0,0,0,.25); }
 [role="tabpanel"] { padding-top:1.3rem; }
+[role="tab"] { transition: background .3s ease, color .3s ease, box-shadow .3s ease; }
+[role="tab"]:hover { color:#fff; background:rgba(255,255,255,.08); }
+
+/* tab switch: each block rises and fades in, one after another. Opacity + transform only, so the glass blur survives */
+@keyframes rise { from { opacity:0; transform: translateY(18px) scale(.985); } to { opacity:1; transform:none; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+[role="tabpanel"] [data-testid="stElementContainer"], [role="tabpanel"] .element-container {
+  animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+[role="tabpanel"] [data-testid="stElementContainer"]:nth-child(2) { animation-delay:.08s; }
+[role="tabpanel"] [data-testid="stElementContainer"]:nth-child(3) { animation-delay:.16s; }
+[role="tabpanel"] [data-testid="stElementContainer"]:nth-child(4) { animation-delay:.24s; }
+[role="tabpanel"] [data-testid="stElementContainer"]:nth-child(n+5) { animation-delay:.32s; }
+.bar > i { transform-origin:left; animation: grow 1s .3s cubic-bezier(.2,.8,.2,1) both; }
+.tile, .step { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+.tile:nth-child(2), .step:nth-child(2) { animation-delay:.07s; } .tile:nth-child(3), .step:nth-child(3) { animation-delay:.14s; }
+.tile:nth-child(4), .step:nth-child(4) { animation-delay:.21s; } .tile:nth-child(5), .step:nth-child(5) { animation-delay:.28s; }
+.tile:nth-child(6), .step:nth-child(6) { animation-delay:.35s; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* hero */
 .hero { position:relative; overflow:hidden; }
